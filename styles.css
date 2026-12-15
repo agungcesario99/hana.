@@ -86,3 +86,7 @@ html[data-theme="dark"] .mobile-menu-toggle{background:#202723;border-color:#3a4
 html[data-theme="dark"] .mobile-menu-toggle:hover{background:#2a342d}
 html[data-theme="dark"] .mobile-nav-backdrop:not([hidden]){background:#0009}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+#theme-icon{display:grid;place-items:center}
+#theme-icon svg,.quiz-popout-toggle svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){html:not([data-pip-window]) .quiz-popout-toggle{display:none}}

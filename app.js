@@ -81,6 +81,14 @@ const sidebar = $('#sidebar-menu');
 const mobileMenuToggle = $('#mobile-menu-toggle');
 const mobileNavBackdrop = $('#mobile-nav-backdrop');
 const $quiz = (selector) => quizColumn.querySelector(selector);
+const themeIconMarkup = {
+  moon: '<svg viewBox="0 0 24 24" focusable="false"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.5 8.5 0 1 0 20.2 15.3Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
+};
+const quizIconMarkup = {
+  open: '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M18 13v6H5V6h6"/></svg>',
+  dock: '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M10 14 4 20"/><path d="M4 14v6h6"/><path d="m20 4-8 8"/></svg>',
+};
 let pipWindow = null;
 let quizHomePlaceholder = null;
 function setMobileNavOpen(isOpen) {
@@ -312,7 +320,7 @@ function setQuizPopout(isFloating) {
     : window.documentPictureInPicture ? 'Open quiz in Picture-in-Picture' : 'Pop out and drag quiz';
   quizPopoutToggle.setAttribute('aria-label', label);
   quizPopoutToggle.title = label;
-  quizPopoutToggle.textContent = isFloating ? '↙' : '↗';
+  quizPopoutToggle.innerHTML = isFloating ? quizIconMarkup.dock : quizIconMarkup.open;
 }
 function setPictureInPictureButton(isOpen) {
   const label = isOpen
@@ -321,7 +329,7 @@ function setPictureInPictureButton(isOpen) {
   quizPopoutToggle.setAttribute('aria-pressed', String(isOpen));
   quizPopoutToggle.setAttribute('aria-label', label);
   quizPopoutToggle.title = label;
-  quizPopoutToggle.textContent = isOpen ? '↙' : '↗';
+  quizPopoutToggle.innerHTML = isOpen ? quizIconMarkup.dock : quizIconMarkup.open;
 }
 function restoreQuizFromPiP(closeWindow = true) {
   if (!pipWindow) return;
@@ -351,6 +359,7 @@ async function openQuizInPiP() {
     const pipDocument = pipWindow.document;
     pipDocument.title = 'hana. Quiz';
     pipDocument.documentElement.dataset.theme = state.theme;
+    pipDocument.documentElement.dataset.pipWindow = 'true';
     const viewport = pipDocument.createElement('meta');
     viewport.name = 'viewport';
     viewport.content = 'width=device-width, initial-scale=1';
@@ -462,7 +471,7 @@ function applyTheme(theme) {
   const label = translations.en[darkEnabled ? 'theme.light' : 'theme.dark'];
   $('#theme-toggle').setAttribute('aria-label', label);
   $('#theme-toggle').title = label;
-  $('#theme-icon').textContent = darkEnabled ? '☀' : '☾';
+  $('#theme-icon').innerHTML = darkEnabled ? themeIconMarkup.sun : themeIconMarkup.moon;
 }
 
 document.querySelectorAll('.mode-card').forEach((card) => card.addEventListener('click', () => setMode(card.dataset.mode)));
