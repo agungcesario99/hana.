@@ -77,9 +77,24 @@ const nextButton = $('#next-button');
 const quizLayout = $('.quiz-layout');
 const quizPopoutToggle = $('#quiz-popout-toggle');
 const quizColumn = $('#quiz-column');
+const sidebar = $('#sidebar-menu');
+const mobileMenuToggle = $('#mobile-menu-toggle');
+const mobileNavBackdrop = $('#mobile-nav-backdrop');
 const $quiz = (selector) => quizColumn.querySelector(selector);
 let pipWindow = null;
 let quizHomePlaceholder = null;
+function setMobileNavOpen(isOpen) {
+  sidebar.classList.toggle('is-open', isOpen);
+  document.body.classList.toggle('mobile-nav-open', isOpen);
+  mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+  const label = isOpen ? 'Close navigation menu' : 'Open navigation menu';
+  mobileMenuToggle.setAttribute('aria-label', label);
+  mobileMenuToggle.title = label;
+  mobileMenuToggle.querySelector('.mobile-menu-icon').textContent = isOpen ? '×' : '☰';
+  mobileNavBackdrop.hidden = !isOpen;
+  if (isOpen) sidebar.querySelector('.nav-link.is-active')?.focus({ preventScroll: true });
+  else mobileMenuToggle.focus({ preventScroll: true });
+}
 function randomItem(items) { return items[Math.floor(Math.random() * items.length)]; }
 function shuffle(items) { return [...items].sort(() => Math.random() - 0.5); }
 function numberToSinoUnderMan(number) {
@@ -451,7 +466,15 @@ function applyTheme(theme) {
 }
 
 document.querySelectorAll('.mode-card').forEach((card) => card.addEventListener('click', () => setMode(card.dataset.mode)));
-document.querySelectorAll('.nav-link').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+document.querySelectorAll('.nav-link').forEach((button) => button.addEventListener('click', () => {
+  setView(button.dataset.view);
+  if (mobileMenuToggle.getAttribute('aria-expanded') === 'true') setMobileNavOpen(false);
+}));
+sidebar.querySelector('.brand').addEventListener('click', () => {
+  if (mobileMenuToggle.getAttribute('aria-expanded') === 'true') setMobileNavOpen(false);
+});
+mobileMenuToggle.addEventListener('click', () => setMobileNavOpen(mobileMenuToggle.getAttribute('aria-expanded') !== 'true'));
+mobileNavBackdrop.addEventListener('click', () => setMobileNavOpen(false));
 document.querySelector('[data-go-resources]').addEventListener('click', () => setView('resources'));
 nextButton.addEventListener('click', nextQuestion);
 quizPopoutToggle.addEventListener('click', () => {
@@ -461,7 +484,8 @@ quizPopoutToggle.addEventListener('click', () => {
 });
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  if (pipWindow) restoreQuizFromPiP();
+  if (mobileMenuToggle.getAttribute('aria-expanded') === 'true') setMobileNavOpen(false);
+  else if (pipWindow) restoreQuizFromPiP();
   else if (quizLayout.classList.contains('is-floating')) setQuizPopout(false);
 });
 $('#theme-toggle').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
